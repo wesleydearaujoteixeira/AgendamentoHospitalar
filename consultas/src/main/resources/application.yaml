@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: consulta
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/data_medico
+    username: root          # <-- coloque seu usuário do MySQL
+    password: admin    # <-- coloque sua senha
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update      # cria/atualiza tabelas automaticamente
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 841064065209-1udq2b0em3kdnc3ulr8c1270nt41uo4j.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - email
+              - profile
+        provider:
+          google:
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
