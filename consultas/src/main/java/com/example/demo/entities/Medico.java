@@ -22,6 +22,9 @@ public class Medico {
     @JoinColumn(name = "especialidade_id")
     private EspecialidadeMedica especialidade;
 
+    @Enumerated(EnumType.STRING)
+    private Sexo sexo;
+
     @OneToMany(mappedBy = "medico", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<DisponibilidadeMedico> disponibilidades = new ArrayList<>();

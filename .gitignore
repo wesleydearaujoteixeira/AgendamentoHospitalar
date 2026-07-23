@@ -1,0 +1,9 @@
+# Configs de editor/IDE
+.idea/
+.vscode/
+*.iml
+
+# Segredos locais (também ignorados dentro de consultas/)
+**/application-local.yaml
+**/application-local.yml
+**/.env

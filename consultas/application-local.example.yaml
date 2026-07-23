@@ -1,0 +1,18 @@
+# MODELO de segredos locais. Copie este arquivo para `application-local.yaml`
+# (que é ignorado pelo git) e preencha com os seus valores reais.
+#
+# Alternativamente, defina as variáveis de ambiente correspondentes:
+#   DB_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, JWT_SECRET
+spring:
+  datasource:
+    password: SUA_SENHA_DO_MYSQL
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-secret: SEU_GOOGLE_CLIENT_SECRET
+
+jwt:
+  # Use uma chave forte e aleatória com pelo menos 32 caracteres.
+  secret: SUA_CHAVE_JWT_COM_32_OU_MAIS_CARACTERES

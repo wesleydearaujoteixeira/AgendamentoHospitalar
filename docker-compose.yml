@@ -1,0 +1,34 @@
+# Sobe MySQL + backend juntos. Uso: docker compose up --build
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: agendamento-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: data_medico
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./consultas
+    container_name: agendamento-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # Sobrepõe o application.yaml via relaxed binding do Spring
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/data_medico
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: admin
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:

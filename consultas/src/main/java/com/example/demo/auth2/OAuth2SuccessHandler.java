@@ -2,6 +2,7 @@ package com.example.demo.auth2;
 
 import com.example.demo.entities.Paciente;
 import com.example.demo.repositories.PacienteRepository;
+import com.example.demo.services.NotificacaoService;
 import com.example.demo.config.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 @Component
 public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
@@ -21,6 +24,9 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private NotificacaoService notificacaoService;
 
     @Override
     public void onAuthenticationSuccess(
@@ -32,6 +38,9 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         OAuth2User oauthUser = (OAuth2User) authentication.getPrincipal();
 
         String nome = oauthUser.getAttribute("name");
+        if (nome == null || nome.isBlank()) {
+            nome = "Alguém";
+        }
 
         Paciente paciente = pacienteRepository.findByNome(nome);
 
@@ -47,9 +56,12 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         // GERAR TOKEN COM O ID
         String token = tokenService.gerarToken(id);
 
-        System.out.println(" id do usuario " + token);
+        // Notifica em tempo real quem já está conectado que essa pessoa entrou
+        notificacaoService.notificarLogin(nome);
 
-        // REDIRECIONAR PARA O ANGULAR
-        response.sendRedirect("http://localhost:4200/login/sucesso?token=" + token);
+        // REDIRECIONAR PARA O ANGULAR (com o nome para a saudação de boas-vindas)
+        String nomeEncoded = URLEncoder.encode(nome, StandardCharsets.UTF_8);
+        response.sendRedirect(
+                "http://localhost:4200/login/sucesso?token=" + token + "&nome=" + nomeEncoded);
     }
 }

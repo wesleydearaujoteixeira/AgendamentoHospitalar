@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend · build & test (JUnit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: consultas
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Grant execute permission to mvnw
+        run: chmod +x mvnw
+
+      - name: Build & test
+        # Perfil "test" usa H2 em memória — não precisa de MySQL no runner
+        run: ./mvnw -B -ntp verify -Dspring.profiles.active=test
