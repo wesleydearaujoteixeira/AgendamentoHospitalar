@@ -7,6 +7,7 @@ import com.example.demo.config.TokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,10 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
     @Autowired
     private NotificacaoService notificacaoService;
+
+    /** URL do frontend para onde redirecionar apos o login (app.frontend-url). */
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
 
     @Override
     public void onAuthenticationSuccess(
@@ -61,7 +66,10 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
         // REDIRECIONAR PARA O ANGULAR (com o nome para a saudação de boas-vindas)
         String nomeEncoded = URLEncoder.encode(nome, StandardCharsets.UTF_8);
+        String base = frontendUrl.endsWith("/")
+                ? frontendUrl.substring(0, frontendUrl.length() - 1)
+                : frontendUrl;
         response.sendRedirect(
-                "http://localhost:4200/login/sucesso?token=" + token + "&nome=" + nomeEncoded);
+                base + "/login/sucesso?token=" + token + "&nome=" + nomeEncoded);
     }
 }
